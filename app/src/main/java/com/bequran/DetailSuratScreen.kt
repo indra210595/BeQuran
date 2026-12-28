@@ -378,6 +378,24 @@ fun DetailSuratScreen(
                                                     tint = MaterialTheme.colorScheme.primary
                                                 )
                                             }
+                                            // copy
+                                            IconButton(
+                                                onClick = {
+                                                    val textToCopy = buildString {
+                                                        appendLine(ayat.teksArab)
+                                                        if (ayat.teksLatin.isNotBlank()) appendLine("\n${ayat.teksLatin}")
+                                                        if (ayat.teksIndonesia.isNotBlank()) appendLine("\n\"${ayat.teksIndonesia}\"")
+                                                        append("\n— QS. ${detailSurat!!.namaLatin} : ${ayat.nomorAyat}")
+                                                    }
+                                                    copyTextToClipboard(context, "QS. ${detailSurat!!.namaLatin}:${ayat.nomorAyat}", textToCopy)
+                                                }
+                                            ) {
+                                                Icon(
+                                                    painter = painterResource(id = R.drawable.ic_copy),
+                                                    contentDescription = "Salin Ayat",
+                                                    tint = MaterialTheme.colorScheme.primary
+                                                )
+                                            }
                                             // share
                                             IconButton(onClick = { shareTargetAyat = ayat }) {
                                                 Icon(painter = painterResource(R.drawable.ic_share), contentDescription = "Bagikan")
@@ -472,4 +490,16 @@ fun DetailSuratScreen(
             onDismiss = { shareTargetAyat = null }
         )
     }
+}
+
+// copas ayat
+fun copyTextToClipboard(
+    context: android.content.Context,
+    label: String,
+    text: String
+) {
+    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+    val clip = android.content.ClipData.newPlainText(label, text)
+    clipboard.setPrimaryClip(clip)
+    android.widget.Toast.makeText(context, "$label disalin", android.widget.Toast.LENGTH_SHORT).show()
 }

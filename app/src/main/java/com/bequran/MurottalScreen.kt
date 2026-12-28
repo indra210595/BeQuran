@@ -47,6 +47,9 @@ fun MurottalScreen(
     var showQariMenu by remember { mutableStateOf(false) }
     val selectedQariName = murottalQariList.find { it.first == selectedQariId }?.second ?: "Qari"
 
+    var showTimerMenu by remember { mutableStateOf(false) }
+    val sleepRemainingSec = MurottalController.sleepTimerRemainingSec
+
     LaunchedEffect(isPlaying) {
         while (isPlaying) {
             MurottalController.updatePosition(prefs)
@@ -108,6 +111,35 @@ fun MurottalScreen(
                                     }
                                 )
                             }
+                        }
+                    }
+
+                    Box {
+                        TextButton(onClick = { showTimerMenu = true }) {
+                            val label = if (sleepRemainingSec > 0) {
+                                val m = sleepRemainingSec / 60
+                                val s = sleepRemainingSec % 60
+                                String.format("Timer %02d:%02d", m, s)
+                            } else {
+                                "Timer"
+                            }
+                            Text(text = label)
+                        }
+                        DropdownMenu(
+                            expanded = showTimerMenu,
+                            onDismissRequest = { showTimerMenu = false }
+                        ) {
+                            listOf(0 to "Mati", 15 to "15 menit", 30 to "30 menit", 45 to "45 menit", 60 to "60 menit")
+                                .forEach { (menit, label) ->
+                                    DropdownMenuItem(
+                                        text = { Text(label) },
+                                        onClick = {
+                                            if (menit == 0) MurottalController.cancelSleepTimer()
+                                            else MurottalController.startSleepTimer(menit)
+                                            showTimerMenu = false
+                                        }
+                                    )
+                                }
                         }
                     }
                 }

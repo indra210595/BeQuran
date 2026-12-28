@@ -53,7 +53,8 @@ fun HomeScreen(
     }
 
     val todayText = remember {
-        SimpleDateFormat("EEEE, d MMMM yyyy", Locale("id", "ID")).format(Date())
+        val masehi = SimpleDateFormat("EEEE, d MMMM yyyy", Locale("id", "ID")).format(Date())
+        "$masehi • ${getTodayHijriDate()}"
     }
 
     Column(

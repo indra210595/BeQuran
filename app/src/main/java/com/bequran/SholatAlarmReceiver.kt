@@ -11,10 +11,7 @@ import android.content.Intent
 import android.os.Build
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
-import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 
 private const val CHANNEL_ID = "sholat_channel_v2"
 
@@ -173,7 +170,7 @@ fun showPersistentScheduleNotification(
     val ashar = timings.Asr.substringBefore(" ")
     val maghrib = timings.Maghrib.substringBefore(" ")
     val isya = timings.Isha.substringBefore(" ")
-    val tanggal = SimpleDateFormat("EEE, d MMM", Locale("id", "ID")).format(Date())
+    val tanggal = getTodayHijriDate()
 
     val remoteViews = RemoteViews(context.packageName, R.layout.notif_jadwal_sholat).apply {
         setTextViewText(R.id.tv_subuh, subuh)

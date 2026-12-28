@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -40,6 +41,7 @@ class MainActivity : ComponentActivity() {
                 var lastSurat by remember { mutableStateOf(prefs.getLastSurat()) }
                 var selectedQariId by remember { mutableStateOf(prefs.getQariId()) }
                 var arabicFontSize by remember { mutableStateOf(prefs.getArabicFontSize()) }
+                var showSplash by remember { mutableStateOf(true) }
 
                 LaunchedEffect(Unit) {
                     val saved = prefs.getSholatData()
@@ -49,81 +51,99 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                Scaffold { innerPadding ->
-                    val contentModifier = Modifier.padding(innerPadding)
+                Crossfade(
+                    targetState = showSplash,
+                    animationSpec = tween(400),
+                    label = "splash_transition"
+                ) { isSplash ->
+                    if (isSplash) {
+                        SplashScreen(onFinished = { showSplash = false })
+                    } else {
+                        Scaffold { innerPadding ->
+                            val contentModifier = Modifier.padding(innerPadding)
 
-                    AnimatedContent(
-                        targetState = selectedSuratNomor,
-                        label = "screen_transition",
-                        transitionSpec = {
-                            if (targetState != null) {
-                                // Masuk ke Detail: slide dari kanan
-                                (slideInHorizontally(tween(300)) { it } + fadeIn(tween(300))) togetherWith
-                                        (slideOutHorizontally(tween(300)) { -it / 4 } + fadeOut(tween(200)))
-                            } else {
-                                // Balik ke Daftar: slide keluar ke kanan
-                                (slideInHorizontally(tween(300)) { -it / 4 } + fadeIn(tween(300))) togetherWith
-                                        (slideOutHorizontally(tween(300)) { it } + fadeOut(tween(200)))
-                            }
-                        }
-                    ) { nomorSurat ->
-                        if (nomorSurat == null) {
-                            DaftarSuratScreen(
-                                themeMode = themeMode,
-                                onThemeModeChange = {
-                                    themeMode = it
-                                    prefs.saveThemeMode(it)
-                                },
-                                modifier = contentModifier,
-                                lastSurat = lastSurat,
-                                onSuratClick = { nomor ->
-                                    initialAyatNomor = null
-                                    selectedSuratNomor = nomor
-                                },
-                                selectedQariId = selectedQariId,
-                                onQariChange = { qariId ->
-                                    selectedQariId = qariId
-                                    prefs.saveQariId(qariId)
-                                },
-                                onBookmarkClick = { nomor, ayat ->
-                                    initialAyatNomor = ayat
-                                    selectedSuratNomor = nomor
+                            AnimatedContent(
+                                targetState = selectedSuratNomor,
+                                label = "screen_transition",
+                                transitionSpec = {
+                                    if (targetState != null) {
+                                        // Masuk ke Detail: slide dari kanan
+                                        (slideInHorizontally(tween(300)) { it } + fadeIn(tween(300))) togetherWith
+                                                (slideOutHorizontally(tween(300)) { -it / 4 } + fadeOut(
+                                                    tween(200)
+                                                ))
+                                    } else {
+                                        // Balik ke Daftar: slide keluar ke kanan
+                                        (slideInHorizontally(tween(300)) { -it / 4 } + fadeIn(
+                                            tween(
+                                                300
+                                            )
+                                        )) togetherWith
+                                                (slideOutHorizontally(tween(300)) { it } + fadeOut(
+                                                    tween(200)
+                                                ))
+                                    }
                                 }
-                            )
-                        } else {
-                            DetailSuratScreen(
-                                nomorSurat = nomorSurat,
-                                modifier = contentModifier,
-                                selectedQariId = selectedQariId,
-                                initialAyatNomor = initialAyatNomor,
-                                arabicFontSize = arabicFontSize,
-                                onFontSizeChange = { newSize ->
-                                    arabicFontSize = newSize
-                                    prefs.saveArabicFontSize(newSize)
-                                },
-                                onQariChange = { qariId ->
-                                    selectedQariId = qariId
-                                    prefs.saveQariId(qariId)
-                                },
-                                onSuratLoaded = { nomor, nama ->
-                                    prefs.saveLastSurat(nomor, nama)
-                                    lastSurat = nomor to nama
-                                },
-                                onBack = {
-                                    selectedSuratNomor = null
-                                    initialAyatNomor = null
-                                },
-                                showLatin = showLatin,
-                                onShowLatinChange = { show ->
-                                    showLatin = show
-                                    prefs.saveShowLatin(show)
-                                },
-                                showTranslation = showTranslation,
-                                onShowTranslationChange = { show ->
-                                    showTranslation = show
-                                    prefs.saveShowTranslation(show)
-                                },
-                            )
+                            ) { nomorSurat ->
+                                if (nomorSurat == null) {
+                                    DaftarSuratScreen(
+                                        themeMode = themeMode,
+                                        onThemeModeChange = {
+                                            themeMode = it
+                                            prefs.saveThemeMode(it)
+                                        },
+                                        modifier = contentModifier,
+                                        lastSurat = lastSurat,
+                                        onSuratClick = { nomor ->
+                                            initialAyatNomor = null
+                                            selectedSuratNomor = nomor
+                                        },
+                                        selectedQariId = selectedQariId,
+                                        onQariChange = { qariId ->
+                                            selectedQariId = qariId
+                                            prefs.saveQariId(qariId)
+                                        },
+                                        onBookmarkClick = { nomor, ayat ->
+                                            initialAyatNomor = ayat
+                                            selectedSuratNomor = nomor
+                                        }
+                                    )
+                                } else {
+                                    DetailSuratScreen(
+                                        nomorSurat = nomorSurat,
+                                        modifier = contentModifier,
+                                        selectedQariId = selectedQariId,
+                                        initialAyatNomor = initialAyatNomor,
+                                        arabicFontSize = arabicFontSize,
+                                        onFontSizeChange = { newSize ->
+                                            arabicFontSize = newSize
+                                            prefs.saveArabicFontSize(newSize)
+                                        },
+                                        onQariChange = { qariId ->
+                                            selectedQariId = qariId
+                                            prefs.saveQariId(qariId)
+                                        },
+                                        onSuratLoaded = { nomor, nama ->
+                                            prefs.saveLastSurat(nomor, nama)
+                                            lastSurat = nomor to nama
+                                        },
+                                        onBack = {
+                                            selectedSuratNomor = null
+                                            initialAyatNomor = null
+                                        },
+                                        showLatin = showLatin,
+                                        onShowLatinChange = { show ->
+                                            showLatin = show
+                                            prefs.saveShowLatin(show)
+                                        },
+                                        showTranslation = showTranslation,
+                                        onShowTranslationChange = { show ->
+                                            showTranslation = show
+                                            prefs.saveShowTranslation(show)
+                                        },
+                                    )
+                                }
+                            }
                         }
                     }
                 }

@@ -238,6 +238,26 @@ fun DoaScreen(modifier: Modifier = Modifier) {
                                                 tint = MaterialTheme.colorScheme.primary
                                             )
                                         }
+                                        // copy
+                                        IconButton(
+                                            onClick = {
+                                                val textToCopy = buildString {
+                                                    appendLine(doa.nama)
+                                                    appendLine("\n${doa.ar}")
+                                                    if (doa.tr.isNotBlank()) appendLine("\n${doa.tr}")
+                                                    if (doa.idn.isNotBlank()) appendLine("\n\"${doa.idn}\"")
+                                                }
+                                                copyTextToClipboard(context, doa.nama, textToCopy)
+                                            }
+                                        ) {
+                                            Icon(
+                                                painter = painterResource(id = R.drawable.ic_copy),
+                                                contentDescription = "Salin Doa",
+                                                tint = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+
+                                        // share
                                         IconButton(onClick = { shareTargetDoa = doa }) {
                                             Icon(
                                                 painter = painterResource(id = R.drawable.ic_share),

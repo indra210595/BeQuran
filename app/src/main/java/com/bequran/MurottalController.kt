@@ -49,6 +49,10 @@ object MurottalController {
     var errorMessage by mutableStateOf<String?>(null)
         private set
 
+    var sleepTimerRemainingSec by mutableStateOf(0)
+        private set
+    private var sleepTimerJob: kotlinx.coroutines.Job? = null
+
     private val playerListener = object : Player.Listener {
         override fun onIsPlayingChanged(playing: Boolean) {
             isPlaying = playing
@@ -264,5 +268,27 @@ object MurottalController {
     fun toggleFromNotification(context: Context) {
         if (lastPlaylist.isEmpty()) return
         togglePlayPause(context, lastPlaylist, lastQariId)
+    }
+
+    fun startSleepTimer(minutes: Int) {
+        sleepTimerJob?.cancel()
+        if (minutes <= 0) {
+            sleepTimerRemainingSec = 0
+            return
+        }
+        sleepTimerRemainingSec = minutes * 60
+        sleepTimerJob = scope.launch {
+            while (sleepTimerRemainingSec > 0) {
+                kotlinx.coroutines.delay(1000)
+                sleepTimerRemainingSec -= 1
+            }
+            controller?.pause()
+        }
+    }
+
+    fun cancelSleepTimer() {
+        sleepTimerJob?.cancel()
+        sleepTimerJob = null
+        sleepTimerRemainingSec = 0
     }
 }
