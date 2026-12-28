@@ -8,8 +8,12 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 private const val CHANNEL_ID = "sholat_channel"
 
@@ -53,7 +57,7 @@ fun showSholatNotification(
     )
 
     val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-        .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+        .setSmallIcon(R.drawable.ic_sholat)
         .setContentTitle("Waktu $namaSholat")
         .setContentText("Saatnya sholat $namaSholat ($jam) • $lokasi")
         .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -92,7 +96,6 @@ fun scheduleSholatAlarms(
             set(Calendar.MINUTE, minute)
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
-            // Kalau jam hari ini udah lewat, jadwalkan untuk besok
             if (before(now)) {
                 add(Calendar.DAY_OF_MONTH, 1)
             }
@@ -112,11 +115,20 @@ fun scheduleSholatAlarms(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        alarmManager.setAndAllowWhileIdle(
-            AlarmManager.RTC_WAKEUP,
-            trigger.timeInMillis,
-            pendingIntent
-        )
+        val canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
+        if (canExact) {
+            alarmManager.setExactAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                trigger.timeInMillis,
+                pendingIntent
+            )
+        } else {
+            alarmManager.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                trigger.timeInMillis,
+                pendingIntent
+            )
+        }
     }
 }
 
@@ -134,7 +146,7 @@ fun showPersistentScheduleNotification(
         val channel = NotificationChannel(
             ONGOING_CHANNEL_ID,
             "Jadwal Sholat (Standby)",
-            NotificationManager.IMPORTANCE_LOW // silent, nggak bunyi/getar
+            NotificationManager.IMPORTANCE_LOW
         ).apply {
             description = "Menampilkan daftar jadwal sholat hari ini secara terus-menerus"
             setShowBadge(false)
@@ -155,21 +167,23 @@ fun showPersistentScheduleNotification(
     val ashar = timings.Asr.substringBefore(" ")
     val maghrib = timings.Maghrib.substringBefore(" ")
     val isya = timings.Isha.substringBefore(" ")
+    val tanggal = SimpleDateFormat("EEE, d MMM", Locale("id", "ID")).format(Date())
 
-    val ringkas = "S:$subuh • D:$dzuhur • A:$ashar • M:$maghrib • I:$isya"
-    val lengkap = """
-        Subuh   : $subuh
-        Dzuhur  : $dzuhur
-        Ashar   : $ashar
-        Maghrib : $maghrib
-        Isya    : $isya
-    """.trimIndent()
+    val remoteViews = RemoteViews(context.packageName, R.layout.notif_jadwal_sholat).apply {
+        setTextViewText(R.id.tv_subuh, subuh)
+        setTextViewText(R.id.tv_dzuhur, dzuhur)
+        setTextViewText(R.id.tv_ashar, ashar)
+        setTextViewText(R.id.tv_maghrib, maghrib)
+        setTextViewText(R.id.tv_isya, isya)
+        setTextViewText(R.id.tv_lokasi, lokasi)
+        setTextViewText(R.id.tv_tanggal, tanggal)
+    }
 
     val notification = NotificationCompat.Builder(context, ONGOING_CHANNEL_ID)
-        .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-        .setContentTitle("Jadwal Sholat • $lokasi")
-        .setContentText(ringkas)
-        .setStyle(NotificationCompat.BigTextStyle().bigText(lengkap))
+        .setSmallIcon(R.drawable.ic_sholat)
+        .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+        .setCustomContentView(remoteViews)
+        .setCustomBigContentView(remoteViews)
         .setOngoing(true)
         .setAutoCancel(false)
         .setSilent(true)

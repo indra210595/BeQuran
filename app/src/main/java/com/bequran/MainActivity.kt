@@ -45,6 +45,7 @@ class MainActivity : ComponentActivity() {
                     val saved = prefs.getSholatData()
                     if (prefs.isSholatNotifEnabled() && saved != null) {
                         showPersistentScheduleNotification(context, saved.timings, saved.lokasi)
+                        scheduleSholatAlarms(context, saved.timings, saved.lokasi)
                     }
                 }
 
