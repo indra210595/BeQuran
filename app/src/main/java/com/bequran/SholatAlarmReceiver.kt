@@ -1,6 +1,7 @@
 package com.bequran
 
 import android.app.AlarmManager
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -15,7 +16,7 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-private const val CHANNEL_ID = "sholat_channel"
+private const val CHANNEL_ID = "sholat_channel_v2"
 
 class SholatAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -44,6 +45,7 @@ fun showSholatNotification(
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
             description = "Pengingat waktu sholat berdasarkan lokasi"
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
         manager.createNotificationChannel(channel)
     }
@@ -61,6 +63,7 @@ fun showSholatNotification(
         .setContentTitle("Waktu $namaSholat")
         .setContentText("Saatnya sholat $namaSholat ($jam) • $lokasi")
         .setPriority(NotificationCompat.PRIORITY_HIGH)
+        .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
         .setAutoCancel(true)
         .setContentIntent(contentPendingIntent)
         .build()
@@ -132,7 +135,7 @@ fun scheduleSholatAlarms(
     }
 }
 
-private const val ONGOING_CHANNEL_ID = "sholat_ongoing_channel"
+private const val ONGOING_CHANNEL_ID = "sholat_ongoing_channel_v3"
 private const val ONGOING_NOTIF_ID = 777
 
 fun showPersistentScheduleNotification(
@@ -146,10 +149,13 @@ fun showPersistentScheduleNotification(
         val channel = NotificationChannel(
             ONGOING_CHANNEL_ID,
             "Jadwal Sholat (Standby)",
-            NotificationManager.IMPORTANCE_LOW
+            NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
             description = "Menampilkan daftar jadwal sholat hari ini secara terus-menerus"
             setShowBadge(false)
+            setSound(null, null)
+            enableVibration(false)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
         manager.createNotificationChannel(channel)
     }
@@ -188,7 +194,8 @@ fun showPersistentScheduleNotification(
         .setAutoCancel(false)
         .setSilent(true)
         .setGroup("group_sholat")
-        .setPriority(NotificationCompat.PRIORITY_LOW)
+        .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+        .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
         .setContentIntent(contentPendingIntent)
         .build()
 
