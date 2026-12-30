@@ -225,7 +225,7 @@ fun HomeScreen(
             HomeMenuCard(
                 title = "Jadwal Sholat",
                 subtitle = "GPS & Notif",
-                iconRes = R.drawable.ic_sholat,
+                iconRes = R.drawable.ic_jadwal,
                 modifier = Modifier.weight(1f),
                 onClick = { onNavigateTab(3) }
             )
@@ -252,7 +252,7 @@ fun HomeScreen(
             HomeMenuCard(
                 title = "Arah Kiblat",
                 subtitle = "Kompas Ka'bah",
-                iconRes = R.drawable.ic_sholat,
+                iconRes = R.drawable.ic_kiblat,
                 modifier = Modifier.weight(1f),
                 onClick = onOpenKiblat
             )
@@ -264,14 +264,14 @@ fun HomeScreen(
             HomeMenuCard(
                 title = "Tasbih Digital",
                 subtitle = "Dzikir & Getar",
-                iconRes = R.drawable.ic_sholat,
+                iconRes = R.drawable.ic_tasbih,
                 modifier = Modifier.weight(1f),
                 onClick = onOpenTasbih
             )
             HomeMenuCard(
                 title = "Doa Harian",
                 subtitle = "Doa & Dzikir",
-                iconRes = R.drawable.ic_quran,
+                iconRes = R.drawable.ic_doa,
                 modifier = Modifier.weight(1f),
                 onClick = onOpenDoa
             )

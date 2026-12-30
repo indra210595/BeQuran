@@ -49,8 +49,27 @@ fun SholatScreen(modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) {
         val saved = prefs.getSholatData()
         if (saved != null) {
+            val today = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(Date())
+            val todayTimings = calculatePrayerTimings(saved.latitude, saved.longitude)
+
             lokasiText = saved.lokasi
-            timings = saved.timings
+            timings = todayTimings
+
+            if (saved.date != today) {
+                prefs.saveSholatData(
+                    SavedSholat(
+                        lokasi = saved.lokasi,
+                        date = today,
+                        timings = todayTimings,
+                        latitude = saved.latitude,
+                        longitude = saved.longitude
+                    )
+                )
+                if (prefs.isSholatNotifEnabled()) {
+                    scheduleSholatAlarms(context, todayTimings, saved.lokasi)
+                    showPersistentScheduleNotification(context, todayTimings, saved.lokasi)
+                }
+            }
         }
     }
 
@@ -67,23 +86,24 @@ fun SholatScreen(modifier: Modifier = Modifier) {
 
                 lokasiText = getCityName(context, loc.latitude, loc.longitude)
                 val today = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(Date())
-                val response = SholatApiClient.api.getTimings(
-                    date = today,
-                    latitude = loc.latitude,
-                    longitude = loc.longitude,
-                    method = 20
+                val calculatedTimings = calculatePrayerTimings(loc.latitude, loc.longitude)
+
+                timings = calculatedTimings
+                prefs.saveSholatData(
+                    SavedSholat(
+                        lokasi = lokasiText,
+                        date = today,
+                        timings = calculatedTimings,
+                        latitude = loc.latitude,
+                        longitude = loc.longitude
+                    )
                 )
-                timings = response.data.timings
-                prefs.saveSholatData(SavedSholat(
-                    lokasiText,
-                    today,
-                    timings = response.data.timings,
-                    latitude = loc.latitude,
-                    longitude = loc.longitude
-                ))
-                scheduleSholatAlarms(context, response.data.timings, lokasiText)
-                showPersistentScheduleNotification(context, response.data.timings, lokasiText)
-                Toast.makeText(context, "Pengingat sholat aktif untuk $lokasiText", Toast.LENGTH_SHORT).show()
+
+                if (prefs.isSholatNotifEnabled()) {
+                    scheduleSholatAlarms(context, calculatedTimings, lokasiText)
+                    showPersistentScheduleNotification(context, calculatedTimings, lokasiText)
+                }
+                Toast.makeText(context, "Jadwal offline diperbarui untuk $lokasiText", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
                 errorMessage = "Gagal memuat jadwal: ${e.message}"
             } finally {
@@ -184,21 +204,6 @@ fun SholatScreen(modifier: Modifier = Modifier) {
         }
 
         timings?.let { t ->
-//            -- TEST --
-//            TextButton(
-//                onClick = {
-//                    showSholatNotification(
-//                        context = context,
-//                        namaSholat = "Dzuhur",
-//                        jam = t.Dhuhr.substringBefore(" "),
-//                        lokasi = lokasiText
-//                    )
-//                },
-//                modifier = Modifier.align(Alignment.End)
-//            ) {
-//                Text("Tes Notifikasi")
-//            }
-
             val jadwalList = listOf(
                 "Imsak" to t.Imsak,
                 "Subuh" to t.Fajr,
@@ -265,7 +270,6 @@ private suspend fun getFreshLocation(context: Context): Location? {
         ?: manager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
     if (cached != null) return cached
 
-    // Kalau cache GPS kosong (baru dinyalain), minta lokasi aktif terbaru
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         suspendCancellableCoroutine { cont ->
             val provider = when {

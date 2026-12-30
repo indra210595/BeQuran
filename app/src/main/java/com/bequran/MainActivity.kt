@@ -45,9 +45,26 @@ class MainActivity : ComponentActivity() {
 
                 LaunchedEffect(Unit) {
                     val saved = prefs.getSholatData()
-                    if (prefs.isSholatNotifEnabled() && saved != null) {
-                        showPersistentScheduleNotification(context, saved.timings, saved.lokasi)
-                        scheduleSholatAlarms(context, saved.timings, saved.lokasi)
+                    if (saved != null) {
+                        val today = java.text.SimpleDateFormat("dd-MM-yyyy", java.util.Locale.US).format(java.util.Date())
+                        val timingsHariIni = calculatePrayerTimings(saved.latitude, saved.longitude)
+
+                        if (saved.date != today) {
+                            prefs.saveSholatData(
+                                SavedSholat(
+                                    lokasi = saved.lokasi,
+                                    date = today,
+                                    timings = timingsHariIni,
+                                    latitude = saved.latitude,
+                                    longitude = saved.longitude
+                                )
+                            )
+                        }
+
+                        if (prefs.isSholatNotifEnabled()) {
+                            showPersistentScheduleNotification(context, timingsHariIni, saved.lokasi)
+                            scheduleSholatAlarms(context, timingsHariIni, saved.lokasi)
+                        }
                     }
                 }
 
